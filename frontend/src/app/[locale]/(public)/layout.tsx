@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { UserMenu } from '@/components/auth/user-menu';
 
 export default function PublicLayout({

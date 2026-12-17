@@ -31,7 +31,9 @@ export default async function LocaleLayout({
     <html lang={locale} className={inter.className}>
       <body>
         <NextIntlClientProvider messages={messages} locale={locale}>
-          <AuthProvider initialUser={user}>{children}</AuthProvider>
+          <AuthProvider key={user?.id ?? 'guest'} initialUser={user}>
+            {children}
+          </AuthProvider>
         </NextIntlClientProvider>
       </body>
     </html>

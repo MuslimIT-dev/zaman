@@ -1,8 +1,9 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { useAuth } from '@/providers/auth-provider';
 import { isMaster } from '@/lib/types';
+import { logoutAction } from '@/app/actions/auth';
 
 export function UserMenu() {
   const { user } = useAuth();
@@ -39,6 +40,11 @@ export function UserMenu() {
       >
         {user.name}
       </Link>
+      <form action={logoutAction}>
+        <button type="submit" className="text-sm text-gray-600 hover:text-red-600">
+          Выйти
+        </button>
+      </form>
     </div>
   );
 }
