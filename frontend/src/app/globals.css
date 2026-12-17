@@ -1,22 +1,79 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Light theme */
+  --background: #f4f7f9;
+  --foreground: #0f172a;
+
+  --surface: #ffffff;          /* aside / header */
+  --card: #ffffff;             /* cards */
+  --card-foreground: #0f172a;
+
+  --muted: #eef2f6;
+  --muted-foreground: #64748b;
+
+  --border: #e2e8f0;
+
+  --primary: #0d9488;          /* teal/emerald */
+  --primary-hover: #0f766e;
+  --primary-foreground: #ffffff;
+
+  --accent: #f97316;           /* orange */
+  --accent-soft: #ffedd5;
+  --accent-foreground: #ffffff;
+
+  --success: #10b981;
+  --danger: #ef4444;
+}
+
+.dark {
+  /* Dark theme */
+  --background: #0b1116;
+  --foreground: #f1f5f9;
+
+  --surface: #111a22;
+  --card: #18232e;
+  --card-foreground: #f1f5f9;
+
+  --muted: #1e2a36;
+  --muted-foreground: #94a3b8;
+
+  --border: #243240;
+
+  --primary: #14b8a6;
+  --primary-hover: #2dd4bf;
+  --primary-foreground: #042f2e;
+
+  --accent: #f97316;
+  --accent-soft: #3b2414;
+  --accent-foreground: #fff7ed;
+
+  --success: #34d399;
+  --danger: #f87171;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {

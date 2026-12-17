@@ -2,58 +2,88 @@
 
 import { useActionState } from 'react';
 import { registerAction, type AuthActionResult } from '@/app/actions/auth';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 
 export function RegisterForm({ returnTo }: { returnTo: string }) {
   const [state, formAction, pending] = useActionState<
     AuthActionResult | null,
     FormData
   >(registerAction, null);
+  const t = useTranslations('auth');
 
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="returnTo" value={returnTo} />
 
       <div>
-        <label htmlFor="name" className="block text-sm font-medium">Имя</label>
+        <label htmlFor="name" className="block text-sm font-medium text-foreground">
+          {t('name')}
+        </label>
         <input
-          id="name" name="name" type="text" required
-          className="mt-1 w-full rounded-lg border px-3 py-2"
+          id="name"
+          name="name"
+          type="text"
+          required
+          autoComplete="name"
+          className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>
 
       <div>
-        <label htmlFor="email" className="block text-sm font-medium">Email</label>
+        <label htmlFor="email" className="block text-sm font-medium text-foreground">
+          {t('email')}
+        </label>
         <input
-          id="email" name="email" type="email" required autoComplete="email"
-          className="mt-1 w-full rounded-lg border px-3 py-2"
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="you@example.com"
+          className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium">Пароль</label>
+        <label htmlFor="password" className="block text-sm font-medium text-foreground">
+          {t('password')}
+        </label>
         <input
-          id="password" name="password" type="password" required
-          autoComplete="new-password" minLength={8}
-          className="mt-1 w-full rounded-lg border px-3 py-2"
+          id="password"
+          name="password"
+          type="password"
+          required
+          autoComplete="new-password"
+          minLength={8}
+          className="mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
       </div>
 
       <fieldset>
-        <legend className="mb-2 block text-sm font-medium">Кто вы?</legend>
+        <legend className="mb-2 block text-sm font-medium text-foreground">
+          {t('role')}
+        </legend>
         <div className="grid grid-cols-2 gap-3">
-          <label className="cursor-pointer rounded-lg border p-3">
-            <input type="radio" name="role" value="client" defaultChecked />
-            <span className="ml-2">Клиент</span>
+          <label className="cursor-pointer rounded-xl border border-border bg-background p-3 transition has-[:checked]:border-primary has-[:checked]:bg-primary/10">
+            <div className="flex items-center gap-2">
+              <input type="radio" name="role" value="client" defaultChecked className="accent-primary" />
+              <span className="text-sm font-semibold text-foreground">{t('roleClient')}</span>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{t('roleClientDesc')}</p>
           </label>
-          <label className="cursor-pointer rounded-lg border p-3">
-            <input type="radio" name="role" value="master" />
-            <span className="ml-2">Мастер</span>
+          <label className="cursor-pointer rounded-xl border border-border bg-background p-3 transition has-[:checked]:border-primary has-[:checked]:bg-primary/10">
+            <div className="flex items-center gap-2">
+              <input type="radio" name="role" value="master" className="accent-primary" />
+              <span className="text-sm font-semibold text-foreground">{t('roleMaster')}</span>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{t('roleMasterDesc')}</p>
           </label>
         </div>
       </fieldset>
 
       {state && 'error' in state && (
-        <p className="rounded bg-red-50 p-2 text-sm text-red-700">
+        <p className="rounded-xl border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
           {state.error}
         </p>
       )}
@@ -61,10 +91,19 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-blue-600 py-2 font-medium text-white disabled:opacity-50"
+        className="w-full rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover disabled:opacity-60"
       >
-        {pending ? 'Создаём…' : 'Зарегистрироваться'}
+        {pending ? t('regLoading') : t('regButton')}
       </button>
+
+      <div className="border-t border-border pt-4">
+        <Link
+          href={returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : '/login'}
+          className="flex w-full items-center justify-center rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-card-foreground transition hover:bg-muted"
+        >
+          {t('loginLink')}
+        </Link>
+      </div>
     </form>
   );
 }

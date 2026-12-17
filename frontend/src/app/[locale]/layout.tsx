@@ -5,6 +5,7 @@ import { Inter } from 'next/font/google';
 import { locales, isValidLocale, type Locale } from '@/i18n/config';
 import { getCurrentUser } from '@/lib/auth-server';
 import { AuthProvider } from '@/providers/auth-provider';
+import { ThemeProvider } from '@/providers/theme-provider';
 
 const inter = Inter({ subsets: ['latin', 'cyrillic'] });
 
@@ -30,11 +31,13 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={inter.className}>
       <body>
-        <NextIntlClientProvider messages={messages} locale={locale}>
-          <AuthProvider key={user?.id ?? 'guest'} initialUser={user}>
-            {children}
-          </AuthProvider>
-        </NextIntlClientProvider>
+        <ThemeProvider>
+          <NextIntlClientProvider messages={messages} locale={locale}>
+            <AuthProvider key={user?.id ?? 'guest'} initialUser={user}>
+              {children}
+            </AuthProvider>
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -37,6 +37,8 @@
   "auth": {
     "loginTitle": "Sign in",
     "registerTitle": "Sign up",
+    "loginSubtitle": "Welcome back",
+    "registerSubtitle": "Create your ZAMAN account",
     "email": "Email",
     "password": "Password",
     "name": "Name",
@@ -46,6 +48,9 @@
     "roleMaster": "Master",
     "roleMasterDesc": "Take bookings and teach courses",
     "loginButton": "Sign in",
+    "loginLoading": "Signing in",
+    "regButton": "Sign up",
+    "regLoading": "Signing up",
     "registerButton": "Create account",
     "loginLink": "Already have an account?",
     "registerLink": "Don't have an account?"

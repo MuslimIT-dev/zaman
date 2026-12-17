@@ -1,5 +1,6 @@
 import { RegisterForm } from '@/components/auth/register-form';
 import { Link } from '@/i18n/navigation';
+import { getTranslations } from 'next-intl/server';
 
 export default async function RegisterPage({
   searchParams,
@@ -7,16 +8,16 @@ export default async function RegisterPage({
   searchParams: Promise<{ returnTo?: string }>;
 }) {
   const { returnTo } = await searchParams;
+  const t = await getTranslations('auth');
+
   return (
-    <div className="mx-auto max-w-md p-6">
-      <h1 className="mb-6 text-2xl font-bold">Регистрация</h1>
-      <RegisterForm returnTo={returnTo ?? ''} />
-      <p className="mt-4 text-sm text-gray-600">
-        Уже есть аккаунт?{' '}
-        <Link href="/login" className="text-blue-600 hover:underline">
-          Войти
-        </Link>
-      </p>
+    <div>
+      <h1 className="text-2xl font-bold">{t('register')}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{t('registerSubtitle')}</p>
+
+      <div className="mt-6">
+        <RegisterForm returnTo={returnTo ?? ''} />
+      </div>
     </div>
   );
 }

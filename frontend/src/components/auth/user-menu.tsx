@@ -4,45 +4,58 @@ import { Link } from '@/i18n/navigation';
 import { useAuth } from '@/providers/auth-provider';
 import { isMaster } from '@/lib/types';
 import { logoutAction } from '@/app/actions/auth';
+import { useTranslations } from 'next-intl';
 
 export function UserMenu() {
   const { user } = useAuth();
+  const t = useTranslations('nav');
 
   if (!user) {
     return (
-      <div className="flex gap-3">
-        <Link href="/login" className="text-sm hover:text-blue-600">
-          Войти
+      <div className="flex items-center gap-2">
+        <Link
+          href="/login"
+          className="rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+        >
+          {t('login')}
         </Link>
         <Link
           href="/register"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+          className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover"
         >
-          Регистрация
+          {t('register')}
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2">
       {isMaster(user) && (
         <Link
           href="/studio"
-          className="rounded-lg border px-4 py-2 text-sm hover:bg-gray-50"
+          className="hidden rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-card-foreground transition hover:bg-muted sm:inline-flex"
         >
-          Studio →
+          {t('studio')}
         </Link>
       )}
+
       <Link
         href="/app"
-        className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+        className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover"
       >
-        {user.name}
+        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary-foreground/20 text-xs font-bold">
+          {user.name.slice(0, 1).toUpperCase()}
+        </span>
+        <span className="max-w-24 truncate">{user.name}</span>
       </Link>
+
       <form action={logoutAction}>
-        <button type="submit" className="text-sm text-gray-600 hover:text-red-600">
-          Выйти
+        <button
+          type="submit"
+          className="rounded-xl px-2.5 py-2 text-sm font-medium text-muted-foreground transition hover:text-danger"
+        >
+          {t('logout')}
         </button>
       </form>
     </div>
