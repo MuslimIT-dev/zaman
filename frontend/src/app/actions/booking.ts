@@ -59,6 +59,64 @@ export async function rescheduleAppointmentAction(input: {
   }
 }
 
+export async function confirmAppointmentAction(
+  appointmentId: string,
+): Promise<BookingActionResult> {
+  const token = await getAccessToken();
+  if (!token) return { ok: false, error: 'unauthorized' };
+
+  try {
+    await bookingClient.confirmAppointment(
+      { id: appointmentId },
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    revalidatePath('/[locale]/studio');
+    revalidatePath('/[locale]/studio/appointments');
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: mapError(e) };
+  }
+}
+
+export async function completeAppointmentAction(
+  appointmentId: string,
+  masterNotes: string,
+): Promise<BookingActionResult> {
+  const token = await getAccessToken();
+  if (!token) return { ok: false, error: 'unauthorized' };
+
+  try {
+    await bookingClient.completeAppointment(
+      { id: appointmentId, masterNotes },
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    revalidatePath('/[locale]/studio');
+    revalidatePath('/[locale]/studio/appointments');
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: mapError(e) };
+  }
+}
+
+export async function markNoShowAction(
+  appointmentId: string,
+): Promise<BookingActionResult> {
+  const token = await getAccessToken();
+  if (!token) return { ok: false, error: 'unauthorized' };
+
+  try {
+    await bookingClient.markNoShow(
+      { id: appointmentId },
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    revalidatePath('/[locale]/studio');
+    revalidatePath('/[locale]/studio/appointments');
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: mapError(e) };
+  }
+}
+
 function mapError(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e);
   if (msg.includes('not found')) return 'not_found';

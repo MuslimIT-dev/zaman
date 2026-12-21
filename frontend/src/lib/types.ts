@@ -10,6 +10,18 @@ export type User = {
   roles: UserRole[];
 };
 
+export type MasterProfile = {
+  userId: string;
+  slug: string;
+  bio: string;
+  specialization: string;
+  yearsOfExperience: number;
+  isAcceptingBookings: boolean;
+  defaultLocationId: string;
+  avgRating: number;
+  reviewsCount: number;
+};
+
 const ROLE_MAP: Record<number, UserRole> = {
   1: 'ROLE_ADMIN',
   2: 'ROLE_MASTER',

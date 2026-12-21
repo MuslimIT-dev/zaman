@@ -7,6 +7,7 @@ import { ThemeSwitcher } from '@/components/layout/theme-switcher';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { ZamanLogo } from '@/components/brand/zaman-logo';
 import { useTranslations } from 'next-intl';
+import { isMaster } from '@/lib/types';
 import {
   BellIcon,
   BookIcon,
@@ -68,11 +69,10 @@ export function ClientShell({
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  active
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${active
                     ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                }`}
+                  }`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
                 <span>{t(key)}</span>
@@ -122,6 +122,16 @@ export function ClientShell({
             </div>
 
             <div className="flex items-center gap-2">
+              {user && isMaster(user) && (
+                <Link
+                  href="/studio"
+                  className="hidden items-center rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-card-foreground transition hover:bg-muted sm:inline-flex"
+                  aria-label={t('switchToStudio')}
+                >
+                  {t('switchToStudio')}
+                </Link>
+              )}
+
               <Link
                 href="/app/notifications"
                 aria-label="Notifications"
@@ -173,9 +183,8 @@ export function ClientShell({
               <Link
                 key={href}
                 href={href}
-                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
-                  active ? 'text-primary' : 'text-muted-foreground'
-                }`}
+                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${active ? 'text-primary' : 'text-muted-foreground'
+                  }`}
               >
                 <Icon className="h-5 w-5" />
                 <span>{t(key)}</span>
