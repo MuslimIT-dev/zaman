@@ -1,0 +1,1716 @@
+===== ./proto/auth/v1/auth.proto =====
+syntax = "proto3";
+
+package auth.v1;
+
+import "google/protobuf/timestamp.proto";
+import "user/v1/user.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/auth/v1;authv1";
+
+// ============================================================
+// ENTITIES
+// ============================================================
+
+message TokenPair {
+  string access_token  = 1;
+  string refresh_token = 2;
+  int64  expires_in    = 3;
+}
+
+message Session {
+  string id         = 1;
+  string user_agent = 2;
+  string ip_address = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  bool is_current = 6;
+}
+
+// ============================================================
+// REQUESTS / RESPONSES
+// ============================================================
+
+message RegisterRequest {
+  string email      = 1;
+  string password   = 2;
+  string name       = 3;
+  user.v1.Role role = 4; // CLIENT or MASTER
+}
+
+message RegisterResponse {
+  user.v1.User user   = 1;
+  TokenPair    tokens = 2;
+}
+
+message LoginRequest {
+  string email    = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  user.v1.User user   = 1;
+  TokenPair    tokens = 2;
+}
+
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+
+message RefreshTokenResponse {
+  TokenPair tokens = 1;
+}
+
+message LogoutRequest {
+  string refresh_token = 1;
+}
+
+message LogoutResponse {}
+
+message LogoutAllRequest {}
+
+message LogoutAllResponse {
+  int32 revoked_sessions = 1;
+}
+
+message VerifyEmailRequest {
+  string token = 1;
+}
+
+message VerifyEmailResponse {
+  bool success = 1;
+}
+
+message ForgotPasswordRequest {
+  string email = 1;
+}
+
+message ForgotPasswordResponse {}
+
+message ResetPasswordRequest {
+  string token        = 1;
+  string new_password = 2;
+}
+
+message ResetPasswordResponse {}
+
+message ChangePasswordRequest {
+  string current_password = 1;
+  string new_password     = 2;
+}
+
+message ChangePasswordResponse {}
+
+message ListSessionsRequest {}
+
+message ListSessionsResponse {
+  repeated Session sessions = 1;
+}
+
+// ============================================================
+// SERVICE
+// ============================================================
+
+service AuthService {
+  // public
+  rpc Register(RegisterRequest)             returns (RegisterResponse);
+  rpc Login(LoginRequest)                   returns (LoginResponse);
+  rpc RefreshToken(RefreshTokenRequest)     returns (RefreshTokenResponse);
+  rpc VerifyEmail(VerifyEmailRequest)       returns (VerifyEmailResponse);
+  rpc ForgotPassword(ForgotPasswordRequest) returns (ForgotPasswordResponse);
+  rpc ResetPassword(ResetPasswordRequest)   returns (ResetPasswordResponse);
+
+  // private
+  rpc Logout(LogoutRequest)                 returns (LogoutResponse);
+  rpc LogoutAll(LogoutAllRequest)           returns (LogoutAllResponse);
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
+  rpc ListSessions(ListSessionsRequest)     returns (ListSessionsResponse);
+}
+===== ./proto/booking/v1/booking.proto =====
+syntax = "proto3";
+
+package booking.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/money.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/booking/v1;bookingv1";
+
+enum AppointmentStatus {
+    APPOINTMENT_STATUS_UNSPECIFIED         = 0;
+    APPOINTMENT_STATUS_PENDING             = 1;
+    APPOINTMENT_STATUS_CONFIRMED           = 2;
+    APPOINTMENT_STATUS_CANCELLED_BY_CLIENT = 3;
+    APPOINTMENT_STATUS_CANCELLED_BY_MASTER = 4;
+    APPOINTMENT_STATUS_COMPLETED           = 5;
+    APPOINTMENT_STATUS_NO_SHOW             = 6;
+}
+
+enum PaymentStatus {
+    PAYMENT_STATUS_UNSPECIFIED = 0;
+    PAYMENT_STATUS_PENDING     = 1;
+    PAYMENT_STATUS_PAID        = 2;
+    PAYMENT_STATUS_REFUNDED    = 3;
+    PAYMENT_STATUS_FAILED      = 4;
+}
+
+enum CancelledBy {
+    CANCELLED_BY_UNSPECIFIED = 0;
+    CANCELLED_BY_CLIENT      = 1;
+    CANCELLED_BY_MASTER      = 2;
+    CANCELLED_BY_ADMIN       = 3;
+    CANCELLED_BY_SYSTEM      = 4;
+}
+
+message Appointment {
+    string id          = 1;
+    string client_id   = 2;
+    string master_id   = 3;
+    string service_id  = 4;
+    string location_id = 5;
+
+    string slug         = 6;
+    string master_name  = 7;
+    string service_name = 8;
+    string location_name = 9;
+    string address      = 10;
+
+    google.protobuf.Timestamp start_time = 11;
+    google.protobuf.Timestamp end_time   = 12;
+    string                    timezone   = 13;
+
+    AppointmentStatus status         = 14;
+    google.type.Money price          = 15;
+    PaymentStatus     payment_status = 16;
+
+    bool   is_online   = 17;
+    string meeting_url = 18;
+
+    string client_notes = 19;
+    string master_notes = 20;
+
+    google.protobuf.Timestamp cancelled_at  = 21;
+    string     cancelled_by_user_id = 22;
+    CancelledBy               cancelled_by_role  = 23;
+    string                    cancel_reason = 24;
+
+    google.protobuf.Timestamp created_at = 25;
+    google.protobuf.Timestamp updated_at = 26;
+    string created_by = 27;
+}
+
+message CreateAppointmentRequest {
+    string master_id   = 1;
+    string service_id  = 2;
+    string location_id = 3;
+    google.protobuf.Timestamp start_time   = 4;
+    string                    timezone     = 5;
+    string                    client_notes = 6;
+}
+
+message CreateAppointmentResponse {
+    Appointment appointment = 1;
+}
+
+message GetAppointmentRequest {
+    string id = 1;
+}
+
+message GetAppointmentResponse {
+    Appointment appointment = 1;
+}
+
+message ListMyAppointmentsRequest {
+    AppointmentStatus status_filter = 1;
+    int32  page_size  = 2;
+    string page_token = 3;
+}
+
+message ListMyAppointmentsResponse {
+    repeated Appointment appointments    = 1;
+    string               next_page_token = 2;
+}
+
+message ListMasterAppointmentsRequest {
+    string            master_id     = 1;
+    string            location_id   = 2;
+    AppointmentStatus status_filter = 3;
+    string            from_date     = 4;
+    string            to_date       = 5;
+    int32             page_size     = 6;
+    string            page_token    = 7;
+}
+
+message ListMasterAppointmentsResponse {
+    repeated Appointment appointments    = 1;
+    string               next_page_token = 2;
+}
+
+message CancelAppointmentRequest {
+    string id     = 1;
+    string reason = 2;
+}
+
+message CancelAppointmentResponse {
+    Appointment appointment = 1;
+}
+
+message RescheduleAppointmentRequest {
+    string id = 1;
+    string location_id = 2;
+    google.protobuf.Timestamp new_start_time = 3;
+    string                    timezone       = 4;
+}
+
+message RescheduleAppointmentResponse {
+    Appointment appointment = 1;
+}
+
+message ConfirmAppointmentRequest {
+    string id = 1;
+}
+
+message ConfirmAppointmentResponse {
+    Appointment appointment = 1;
+}
+
+message CompleteAppointmentRequest {
+    string id           = 1;
+    string master_notes = 2;
+}
+
+message CompleteAppointmentResponse {
+    Appointment appointment = 1;
+}
+
+message MarkNoShowRequest {
+    string id = 1;
+}
+
+message MarkNoShowResponse {
+    Appointment appointment = 1;
+}
+
+service BookingService {
+    rpc CreateAppointment(CreateAppointmentRequest)             returns (CreateAppointmentResponse);
+    rpc GetAppointment(GetAppointmentRequest)                   returns (GetAppointmentResponse);
+    rpc ListMyAppointments(ListMyAppointmentsRequest)           returns (ListMyAppointmentsResponse);
+    rpc ListMasterAppointments(ListMasterAppointmentsRequest)   returns (ListMasterAppointmentsResponse);
+    rpc CancelAppointment(CancelAppointmentRequest)             returns (CancelAppointmentResponse);
+    rpc RescheduleAppointment(RescheduleAppointmentRequest)     returns (RescheduleAppointmentResponse);
+    rpc ConfirmAppointment(ConfirmAppointmentRequest)           returns (ConfirmAppointmentResponse);
+    rpc CompleteAppointment(CompleteAppointmentRequest)         returns (CompleteAppointmentResponse);
+    rpc MarkNoShow(MarkNoShowRequest)                           returns (MarkNoShowResponse);
+}
+===== ./proto/catalog/v1/catalog.proto =====
+syntax = "proto3";
+
+package catalog.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/catalog/v1;catalogv1";
+
+// ============================================================
+// ENTITIES
+// ============================================================
+
+message Category {
+    string id   = 1;
+    string name = 2;
+    bool is_active = 3;
+
+    google.protobuf.Timestamp created_at = 4;
+    google.protobuf.Timestamp updated_at = 5;
+}
+
+message DefaultService {
+    string id            = 1;
+    string slug          = 2;
+    string name          = 3;
+    string description   = 4;
+    int32  duration_mins = 5;
+    int32  price         = 6;
+    string category_id   = 7;
+
+    google.protobuf.Timestamp created_at = 8;
+    google.protobuf.Timestamp updated_at = 9;
+}
+
+// ============================================================
+// REQUESTS / RESPONSES
+// ============================================================
+
+message ListCategoriesRequest {}
+
+message ListCategoriesResponse {
+    repeated Category categories = 1;
+}
+
+message ListDefaultServicesRequest {
+    string category_id = 1;
+}
+
+message ListDefaultServicesResponse {
+    repeated DefaultService services = 1;
+}
+
+message GetDefaultServiceRequest {
+    string id = 1;
+}
+
+message GetDefaultServiceResponse {
+    DefaultService service = 1;
+}
+
+message AddCategoryRequest {
+    string name = 1;
+}
+
+message AddCategoryResponse {
+    Category category = 1;
+}
+
+message UpdateCategoryRequest {
+    string category_id = 1;
+    string name        = 2;
+}
+
+message UpdateCategoryResponse {
+    Category category = 1;
+}
+
+message DeleteCategoryRequest {
+    string category_id = 1;
+}
+
+message DeleteCategoryResponse {}
+
+message AddDefaultServiceRequest {
+    string slug          = 1;
+    string name          = 2;
+    string description   = 3;
+    int32  duration_mins = 4;
+    int32  price         = 5;
+    string category_id   = 6;
+}
+
+message AddDefaultServiceResponse {
+    DefaultService service = 1;
+}
+
+message UpdateDefaultServiceRequest {
+    string service_id    = 1;
+    string slug          = 2;
+    string name          = 3;
+    string description   = 4;
+    int32  duration_mins = 5;
+    int32  price         = 6;
+}
+
+message UpdateDefaultServiceResponse {
+    DefaultService service = 1;
+}
+
+message DeleteDefaultServiceRequest {
+    string service_id = 1;
+}
+
+message DeleteDefaultServiceResponse {}
+
+// ============================================================
+// SERVICE
+// ============================================================
+
+service CatalogService {
+    // Public
+    rpc ListCategories(ListCategoriesRequest)           returns (ListCategoriesResponse);
+    rpc ListDefaultServices(ListDefaultServicesRequest) returns (ListDefaultServicesResponse);
+    rpc GetDefaultService(GetDefaultServiceRequest)     returns (GetDefaultServiceResponse);
+}
+
+service AdminCatalogService {
+    // private
+    rpc AddCategory(AddCategoryRequest)                   returns (AddCategoryResponse);
+    rpc UpdateCategory(UpdateCategoryRequest)             returns (UpdateCategoryResponse);
+    rpc DeleteCategory(DeleteCategoryRequest)             returns (DeleteCategoryResponse);
+    rpc AddDefaultService(AddDefaultServiceRequest)       returns (AddDefaultServiceResponse);
+    rpc UpdateDefaultService(UpdateDefaultServiceRequest) returns (UpdateDefaultServiceResponse);
+    rpc DeleteDefaultService(DeleteDefaultServiceRequest) returns (DeleteDefaultServiceResponse);
+}
+===== ./proto/events/v1/events.proto =====
+syntax = "proto3";
+
+package event.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/money.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/events/v1;eventv1";
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum EventType {
+    EVENT_TYPE_UNSPECIFIED            = 0;
+    EVENT_TYPE_APPOINTMENT_CREATED    = 1;
+    EVENT_TYPE_APPOINTMENT_CONFIRMED  = 2;
+    EVENT_TYPE_APPOINTMENT_CANCELLED  = 3;
+    EVENT_TYPE_APPOINTMENT_COMPLETED  = 4;
+    EVENT_TYPE_APPOINTMENT_RESCHEDULED = 5;
+    EVENT_TYPE_PAYMENT_SUCCEEDED      = 6;
+    EVENT_TYPE_PAYMENT_FAILED         = 7;
+    EVENT_TYPE_PAYMENT_REFUNDED       = 8;
+    EVENT_TYPE_REVIEW_CREATED         = 9;
+    EVENT_TYPE_USER_REGISTERED        = 10;
+    EVENT_TYPE_ENROLLMENT_CREATED     = 11;
+    EVENT_TYPE_ENROLLMENT_CANCELLED   = 12;
+}
+
+// ============================================================
+// ENVELOPE
+// ============================================================
+
+message Event {
+    string    event_id    = 1;
+    EventType type        = 2;
+    string    aggregate_id = 3; // Entity ID (appointment_id, payment_id...)
+    string    actor_id    = 4;  // initiator
+
+    google.protobuf.Timestamp occurred_at = 5;
+
+    oneof payload {
+        AppointmentCreated    appointment_created    = 10;
+        AppointmentConfirmed  appointment_confirmed  = 11;
+        AppointmentCancelled  appointment_cancelled  = 12;
+        AppointmentCompleted  appointment_completed  = 13;
+        AppointmentRescheduled appointment_rescheduled = 14;
+
+        PaymentSucceeded      payment_succeeded      = 20;
+        PaymentFailed         payment_failed         = 21;
+        PaymentRefunded       payment_refunded       = 22;
+
+        ReviewCreated         review_created         = 30;
+        UserRegistered        user_registered        = 31;
+        EnrollmentCreated     enrollment_created     = 32;
+        EnrollmentCancelled   enrollment_cancelled   = 33;
+    }
+}
+
+// ============================================================
+// APPOINTMENT PAYLOADS
+// ============================================================
+
+message AppointmentCreated {
+    string appointment_id = 1;
+    string client_id      = 2;
+    string master_id      = 3;
+    string service_id     = 4;
+    string location_id    = 5;
+
+    google.protobuf.Timestamp start_time = 6;
+    google.protobuf.Timestamp end_time   = 7;
+
+    google.type.Money price = 8;
+    bool              is_online = 9;
+    string            timezone  = 10;
+}
+
+message AppointmentConfirmed {
+    string appointment_id = 1;
+    string client_id      = 2;
+    string master_id      = 3;
+    google.protobuf.Timestamp start_time = 4;
+}
+
+message AppointmentCancelled {
+    string appointment_id = 1;
+    string client_id      = 2;
+    string master_id      = 3;
+    string cancelled_by   = 4; // user_id
+    string reason         = 5;
+    google.protobuf.Timestamp start_time = 6;
+}
+
+message AppointmentCompleted {
+    string appointment_id = 1;
+    string client_id      = 2;
+    string master_id      = 3;
+    google.protobuf.Timestamp completed_at = 4;
+}
+
+message AppointmentRescheduled {
+    string appointment_id = 1;
+    string client_id      = 2;
+    string master_id      = 3;
+    google.protobuf.Timestamp old_start_time = 4;
+    google.protobuf.Timestamp new_start_time = 5;
+}
+
+// ============================================================
+// PAYMENT PAYLOADS
+// ============================================================
+
+message PaymentSucceeded {
+    string payment_id    = 1;
+    string user_id       = 2;
+    string reference_id  = 3; // appointment_id / course_id
+    string purpose       = 4; // "booking" / "course"
+    google.type.Money amount = 5;
+    string external_id   = 6;
+}
+
+message PaymentFailed {
+    string payment_id   = 1;
+    string user_id      = 2;
+    string reference_id = 3;
+    google.type.Money amount = 4;
+    string reason       = 5;
+}
+
+message PaymentRefunded {
+    string payment_id   = 1;
+    string user_id      = 2;
+    string reference_id = 3;
+    google.type.Money amount = 4;
+    string reason       = 5;
+}
+
+// ============================================================
+// REVIEW PAYLOADS
+// ============================================================
+
+message ReviewCreated {
+    string review_id    = 1;
+    string author_id    = 2;
+    string target_id    = 3;
+    string target_type  = 4; // "master" / "course"
+    int32  rating       = 5;
+    string comment      = 6;
+    string reference_id = 7;
+}
+
+// ============================================================
+// USER PAYLOADS
+// ============================================================
+
+message UserRegistered {
+    string user_id = 1;
+    string email   = 2;
+    string name    = 3;
+    string role    = 4;
+}
+
+// ============================================================
+// COURSE PAYLOADS
+// ============================================================
+
+message EnrollmentCreated {
+    string enrollment_id = 1;
+    string user_id       = 2;
+    string course_id     = 3;
+    string cohort_id     = 4;
+    google.type.Money price = 5;
+}
+
+message EnrollmentCancelled {
+    string enrollment_id = 1;
+    string user_id       = 2;
+    string course_id     = 3;
+    string reason        = 4;
+}
+===== ./proto/location/v1/location.proto =====
+syntax = "proto3";
+
+package location.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/postal_address.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/location/v1;locationv1";
+
+message Location {
+    string id         = 1;
+    string master_id  = 2;
+    string name       = 3;
+    string address    = 4;
+    string timezone   = 5;
+    bool   is_online  = 6;
+    string meeting_url = 7;
+    bool   is_active   = 8;
+
+    google.protobuf.Timestamp created_at = 9;
+    google.protobuf.Timestamp updated_at = 10;
+}
+
+message ListLocationsRequest {
+    string master_id = 1;
+    bool   only_active = 2;
+}
+
+message ListLocationsResponse {
+    repeated Location locations = 1;
+}
+
+message GetLocationRequest {
+    string id = 1;
+}
+
+message GetLocationResponse {
+    Location location = 1;
+}
+
+message CreateLocationRequest {
+    string name        = 1;
+    string address     = 2;
+    string timezone    = 3;
+    bool   is_online   = 4;
+    string meeting_url = 5;
+}
+
+message CreateLocationResponse {
+    Location location = 1;
+}
+
+message UpdateLocationRequest {
+    string id         = 1;
+    string name       = 2;
+    string address    = 3;
+    string timezone   = 4;
+    bool   is_online  = 5;
+    string meeting_url = 6;
+    bool   is_active  = 7;
+}
+
+message UpdateLocationResponse {
+    Location location = 1;
+}
+
+message DeleteLocationRequest {
+    string id = 1;
+}
+
+message DeleteLocationResponse {}
+
+service LocationService {
+    rpc ListLocations(ListLocationsRequest)   returns (ListLocationsResponse);
+    rpc GetLocation(GetLocationRequest)       returns (GetLocationResponse);
+    rpc CreateLocation(CreateLocationRequest) returns (CreateLocationResponse);
+    rpc UpdateLocation(UpdateLocationRequest) returns (UpdateLocationResponse);
+    rpc DeleteLocation(DeleteLocationRequest) returns (DeleteLocationResponse);
+}
+===== ./proto/master/v1/master.proto =====
+syntax = "proto3";
+
+package master.v1;
+
+import "google/protobuf/timestamp.proto";
+import "user/v1/user.proto";
+import "service/v1/service.proto";
+import "location/v1/location.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/master/v1;masterv1";
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum SortOrder {
+    SORT_ORDER_UNSPECIFIED = 0;
+    SORT_ORDER_ASC         = 1;
+    SORT_ORDER_DESC        = 2;
+}
+
+enum SortType {
+    SORT_TYPE_UNSPECIFIED   = 0;
+    SORT_TYPE_RATING        = 1;
+    SORT_TYPE_PRICE         = 2;
+    SORT_TYPE_EXPERIENCE    = 3;
+}
+
+enum ProficiencyType {
+    PROFICIENCY_TYPE_UNSPECIFIED  = 0;
+    PROFICIENCY_TYPE_BEGINNER     = 1;
+    PROFICIENCY_TYPE_INTERMEDIATE = 2;
+    PROFICIENCY_TYPE_ADVANCED     = 3;
+}
+
+// ============================================================
+// ENTITIES
+// ============================================================
+
+message Certificate {
+  string name         = 1;
+  string organization = 2;
+  int32  year         = 3;
+  string file_url     = 4;
+}
+
+message Language {
+    string          name        = 1;
+    ProficiencyType proficiency = 2;
+}
+
+message MasterProfile {
+  string                user_id                     = 1;
+  string                slug                        = 2;
+  string                bio                         = 3;
+  string                specialization              = 4;
+  int32                 years_of_experience         = 5;
+  repeated Language     languages                   = 6;
+  repeated Certificate  certificates                = 7;
+  bool                  is_accepting_bookings       = 8;
+  string                default_location_id         = 9;
+
+  float                 avg_rating                  = 10;
+  int32                 reviews_count               = 11;
+
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+}
+
+message MasterCard {
+    user.v1.User    user            = 1;
+    MasterProfile   master          = 2;
+    repeated location.v1.Location locations = 3;
+    repeated service.v1.Service top_services = 4;
+    int32           total_services  = 5;
+    int32           min_price       = 6;
+}
+
+message Filter {
+    SortType    sort_by         = 1;
+    SortOrder   sort_order      = 2;
+    int32       min_price       = 3;
+    int32       max_price       = 4;
+    string      currency        = 5;
+    int32       min_experience  = 6;
+    string      specialization  = 7;
+    string      service_id      = 8;
+    string      master_timezone = 9;
+}
+
+// ============================================================
+// REQUESTS / RESPONSES
+// ============================================================
+
+message ListMastersRequest {
+    int32   page_size   = 1;
+    Filter  filters     = 2;
+    string  page_token  = 3;
+}
+
+message ListMastersResponse {
+    repeated MasterCard masters = 1;
+    string   next_page_token    = 2;
+}
+
+message GetMasterRequest {
+    string slug = 1;
+}
+
+message GetMyMasterProfileRequest {}
+
+message GetMasterResponse {
+    user.v1.User                user        = 1;
+    MasterProfile               master      = 2;
+    repeated service.v1.Service services    = 3;
+}
+
+message UpdateMasterRequest {
+    string      bio                 = 1;
+    string      specialization      = 2;
+    int32       years_of_experience = 3;
+    repeated Language languages     = 4;
+    repeated Certificate certificates = 5;
+}
+
+message UpdateMasterResponse {
+    MasterProfile master = 1;
+}
+
+message UpdateSlugRequest {
+    string slug = 1;
+}
+
+message UpdateSlugResponse {
+    MasterProfile master = 1;    
+}
+
+// ============================================================
+// SERVICE
+// ============================================================
+
+service MasterService {
+    // public
+    rpc ListMasters(ListMastersRequest) returns (ListMastersResponse);
+    rpc GetMaster(GetMasterRequest) returns (GetMasterResponse);
+    rpc GetMyMasterProfile(GetMyMasterProfileRequest) returns (GetMasterResponse);
+
+    // private
+    rpc UpdateMaster(UpdateMasterRequest) returns (UpdateMasterResponse);
+    rpc UpdateSlug(UpdateSlugRequest) returns (UpdateSlugResponse);
+}
+===== ./proto/notification/v1/notification.proto =====
+syntax = "proto3";
+
+package notification.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/notification/v1;notificationv1";
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum NotificationChannel {
+    NOTIFICATION_CHANNEL_UNSPECIFIED = 0;
+    NOTIFICATION_CHANNEL_INAPP       = 1;
+    NOTIFICATION_CHANNEL_EMAIL       = 2;
+    NOTIFICATION_CHANNEL_TELEGRAM    = 3;
+    NOTIFICATION_CHANNEL_SMS         = 4;
+    NOTIFICATION_CHANNEL_PUSH        = 5;
+}
+
+enum NotificationType {
+    NOTIFICATION_TYPE_UNSPECIFIED          = 0;
+    NOTIFICATION_TYPE_APPOINTMENT_CREATED  = 1;
+    NOTIFICATION_TYPE_APPOINTMENT_CONFIRMED = 2;
+    NOTIFICATION_TYPE_APPOINTMENT_CANCELLED = 3;
+    NOTIFICATION_TYPE_APPOINTMENT_REMINDER = 4;
+    NOTIFICATION_TYPE_APPOINTMENT_RESCHEDULED = 5;
+    NOTIFICATION_TYPE_PAYMENT_SUCCEEDED    = 6;
+    NOTIFICATION_TYPE_PAYMENT_FAILED       = 7;
+    NOTIFICATION_TYPE_REVIEW_CREATED       = 8;
+    NOTIFICATION_TYPE_REVIEW_REPLIED       = 9;
+    NOTIFICATION_TYPE_COURSE_ENROLLED      = 10;
+    NOTIFICATION_TYPE_SYSTEM               = 11;
+}
+
+enum NotificationStatus {
+    NOTIFICATION_STATUS_UNSPECIFIED = 0;
+    NOTIFICATION_STATUS_PENDING     = 1;
+    NOTIFICATION_STATUS_SENT        = 2;
+    NOTIFICATION_STATUS_FAILED      = 3;
+    NOTIFICATION_STATUS_READ        = 4;
+}
+
+// ============================================================
+// ENTITIES
+// ============================================================
+
+message Notification {
+    string id      = 1;
+    string user_id = 2;
+
+    NotificationType    type    = 3;
+    NotificationChannel channel = 4;
+    NotificationStatus  status  = 5;
+
+    string title = 6;
+    string body  = 7;
+
+    string link = 8;
+
+    // Metadata for rendering (JSON)
+    string metadata = 9;
+
+    google.protobuf.Timestamp sent_at = 10;
+    google.protobuf.Timestamp read_at = 11;
+    google.protobuf.Timestamp created_at = 12;
+}
+
+message NotificationSettings {
+    string user_id = 1;
+
+    bool email_enabled    = 2;
+    bool telegram_enabled = 3;
+    bool sms_enabled      = 4;
+    bool push_enabled     = 5;
+
+    repeated NotificationType muted_types = 6;
+
+    bool reminder_24h = 7;
+    bool reminder_2h  = 8;
+    bool reminder_30m = 9;
+
+    google.protobuf.Timestamp updated_at = 10;
+}
+
+// ============================================================
+// REQUESTS / RESPONSES
+// ============================================================
+
+message ListMyNotificationsRequest {
+    NotificationStatus status_filter = 1;
+    int32  page_size  = 2;
+    string page_token = 3;
+}
+
+message ListMyNotificationsResponse {
+    repeated Notification notifications   = 1;
+    string               next_page_token  = 2;
+    int32                unread_count     = 3;
+}
+
+message MarkAsReadRequest {
+    string id = 1;
+}
+
+message MarkAsReadResponse {}
+
+message MarkAllAsReadRequest {}
+
+message MarkAllAsReadResponse {
+    int32 updated_count = 1;
+}
+
+message DeleteNotificationRequest {
+    string id = 1;
+}
+
+message DeleteNotificationResponse {}
+
+message GetUnreadCountRequest {}
+
+message GetUnreadCountResponse {
+    int32 count = 1;
+}
+
+message GetNotificationSettingsRequest {}
+
+message GetNotificationSettingsResponse {
+    NotificationSettings settings = 1;
+}
+
+message UpdateNotificationSettingsRequest {
+    bool email_enabled    = 1;
+    bool telegram_enabled = 2;
+    bool sms_enabled      = 3;
+    bool push_enabled     = 4;
+    repeated NotificationType muted_types = 5;
+    bool reminder_24h = 6;
+    bool reminder_2h  = 7;
+    bool reminder_30m = 8;
+}
+
+message UpdateNotificationSettingsResponse {
+    NotificationSettings settings = 1;
+}
+
+message SendNotificationRequest {
+    string              user_id  = 1;
+    NotificationType    type     = 2;
+    NotificationChannel channel  = 3;
+    string              title    = 4;
+    string              body     = 5;
+    string              link     = 6;
+    string              metadata = 7;
+}
+
+message SendNotificationResponse {
+    Notification notification = 1;
+}
+
+// ============================================================
+// SERVICE
+// ============================================================
+
+service NotificationService {
+    // Private (user)
+    rpc ListMyNotifications(ListMyNotificationsRequest)     returns (ListMyNotificationsResponse);
+    rpc MarkAsRead(MarkAsReadRequest)                       returns (MarkAsReadResponse);
+    rpc MarkAllAsRead(MarkAllAsReadRequest)                 returns (MarkAllAsReadResponse);
+    rpc DeleteNotification(DeleteNotificationRequest)       returns (DeleteNotificationResponse);
+    rpc GetUnreadCount(GetUnreadCountRequest)               returns (GetUnreadCountResponse);
+
+    rpc GetNotificationSettings(GetNotificationSettingsRequest)       returns (GetNotificationSettingsResponse);
+    rpc UpdateNotificationSettings(UpdateNotificationSettingsRequest) returns (UpdateNotificationSettingsResponse);
+
+    // Internal
+    rpc SendNotification(SendNotificationRequest)           returns (SendNotificationResponse);
+}
+===== ./proto/payment/v1/payment.proto =====
+syntax = "proto3";
+
+package payment.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/money.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/payment/v1;paymentv1";
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum PaymentStatus {
+    PAYMENT_STATUS_UNSPECIFIED = 0;
+    PAYMENT_STATUS_PENDING     = 1;
+    PAYMENT_STATUS_PAID        = 2;
+    PAYMENT_STATUS_FAILED      = 3;
+    PAYMENT_STATUS_REFUNDED    = 4;
+    PAYMENT_STATUS_EXPIRED     = 5;
+}
+
+enum PaymentProvider {
+    PAYMENT_PROVIDER_UNSPECIFIED = 0;
+    PAYMENT_PROVIDER_YOOKASSA    = 1;
+    PAYMENT_PROVIDER_STRIPE      = 2;
+    PAYMENT_PROVIDER_TINKOFF     = 3;
+    PAYMENT_PROVIDER_MANUAL      = 4;
+}
+
+enum PaymentPurpose {
+    PAYMENT_PURPOSE_UNSPECIFIED = 0;
+    PAYMENT_PURPOSE_BOOKING     = 1;
+    PAYMENT_PURPOSE_COURSE      = 2;
+    PAYMENT_PURPOSE_SUBSCRIPTION = 3;
+}
+
+// ============================================================
+// ENTITIES
+// ============================================================
+
+message Payment {
+    string id       = 1;
+    string user_id  = 2;
+
+    google.type.Money amount = 3;
+
+    PaymentStatus   status   = 4;
+    PaymentProvider provider = 5;
+    PaymentPurpose  purpose  = 6;
+
+    string reference_id  = 7;
+    string external_id   = 8;
+    string payment_url   = 9;
+
+    string failure_reason = 10;
+    string receipt_url    = 11;
+
+    google.protobuf.Timestamp paid_at      = 12;
+    google.protobuf.Timestamp refunded_at  = 13;
+    google.protobuf.Timestamp expires_at   = 14;
+
+    google.protobuf.Timestamp created_at = 15;
+    google.protobuf.Timestamp updated_at = 16;
+}
+
+// ============================================================
+// REQUESTS / RESPONSES
+// ============================================================
+
+message CreatePaymentRequest {
+    PaymentPurpose  purpose      = 1;
+    PaymentProvider provider     = 2;
+    string          reference_id = 3;  // booking_id или course_id
+    string          return_url   = 4;  // куда вернуть после оплаты
+    google.type.Money amount      = 5;
+}
+
+message CreatePaymentResponse {
+    Payment payment = 1;
+}
+
+message GetPaymentRequest {
+    string id = 1;
+}
+
+message GetPaymentResponse {
+    Payment payment = 1;
+}
+
+message ListMyPaymentsRequest {
+    PaymentStatus  status_filter = 1;
+    PaymentPurpose purpose_filter = 2;
+    int32          page_size     = 3;
+    string         page_token    = 4;
+}
+
+message ListMyPaymentsResponse {
+    repeated Payment payments         = 1;
+    string           next_page_token  = 2;
+}
+
+message ListAllPaymentsRequest {
+    PaymentStatus  status_filter = 1;
+    string         user_id       = 2;
+    string         from_date     = 3;
+    string         to_date       = 4;
+    int32          page_size     = 5;
+    string         page_token    = 6;
+}
+
+message ListAllPaymentsResponse {
+    repeated Payment payments         = 1;
+    string           next_page_token  = 2;
+}
+
+message RefundPaymentRequest {
+    string id     = 1;
+    string reason = 2;
+}
+
+message RefundPaymentResponse {
+    Payment payment = 1;
+}
+
+message CancelPaymentRequest {
+    string id = 1;
+}
+
+message CancelPaymentResponse {
+    Payment payment = 1;
+}
+
+message PaymentWebhookRequest {
+    PaymentProvider provider = 1;
+    bytes           payload  = 2;  // raw body
+    string          signature = 3; // HMAC-подпись из заголовка
+}
+
+message PaymentWebhookResponse {
+    bool accepted = 1;
+}
+
+// ============================================================
+// SERVICE
+// ============================================================
+
+service PaymentService {
+    rpc CreatePayment(CreatePaymentRequest)       returns (CreatePaymentResponse);
+    rpc GetPayment(GetPaymentRequest)             returns (GetPaymentResponse);
+    rpc ListMyPayments(ListMyPaymentsRequest)     returns (ListMyPaymentsResponse);
+    rpc ListAllPayments(ListAllPaymentsRequest)   returns (ListAllPaymentsResponse);
+    rpc RefundPayment(RefundPaymentRequest)       returns (RefundPaymentResponse);
+    rpc CancelPayment(CancelPaymentRequest)       returns (CancelPaymentResponse);
+    rpc PaymentWebhook(PaymentWebhookRequest)     returns (PaymentWebhookResponse);
+}
+===== ./proto/review/v1/review.proto =====
+syntax = "proto3";
+
+package review.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/review/v1;reviewv1";
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum ReviewTarget {
+    REVIEW_TARGET_UNSPECIFIED = 0;
+    REVIEW_TARGET_MASTER      = 1;
+    REVIEW_TARGET_COURSE      = 2;
+}
+
+enum ReviewStatus {
+    REVIEW_STATUS_UNSPECIFIED = 0;
+    REVIEW_STATUS_PUBLISHED   = 1;
+    REVIEW_STATUS_HIDDEN      = 2;
+    REVIEW_STATUS_DELETED     = 3;
+}
+
+// ============================================================
+// ENTITIES
+// ============================================================
+
+message Review {
+    string id         = 1;
+    string author_id  = 2; // client_id
+    string target_id  = 3; // master_id or course_id
+    ReviewTarget target = 4;
+
+    string reference_id = 5; // appointment_id / enrollment_id
+
+    int32  rating  = 6;
+    string comment = 7;
+
+    string reply         = 8;
+    google.protobuf.Timestamp replied_at = 9;
+
+    ReviewStatus status = 10;
+
+    string author_name   = 11;
+    string author_avatar = 12;
+
+    google.protobuf.Timestamp created_at = 13;
+    google.protobuf.Timestamp updated_at = 14;
+}
+
+message ReviewSummary {
+    string target_id      = 1;
+    ReviewTarget target   = 2;
+    float  avg_rating     = 3;
+    int32  total_reviews  = 4;
+
+    int32  rating_1_count = 5;
+    int32  rating_2_count = 6;
+    int32  rating_3_count = 7;
+    int32  rating_4_count = 8;
+    int32  rating_5_count = 9;
+}
+
+// ============================================================
+// REQUESTS / RESPONSES
+// ============================================================
+
+message CreateReviewRequest {
+    ReviewTarget target       = 1;
+    string       target_id    = 2;
+    string       reference_id = 3; // appointment_id / enrollment_id
+    int32        rating       = 4;
+    string       comment      = 5;
+}
+
+message CreateReviewResponse {
+    Review review = 1;
+}
+
+message GetReviewRequest {
+    string id = 1;
+}
+
+message GetReviewResponse {
+    Review review = 1;
+}
+
+message ListTargetReviewsRequest {
+    ReviewTarget target    = 1;
+    string       target_id = 2;
+    int32        page_size  = 3;
+    string       page_token = 4;
+}
+
+message ListTargetReviewsResponse {
+    repeated Review reviews         = 1;
+    string          next_page_token = 2;
+    ReviewSummary   summary         = 3;
+}
+
+message ListMyReviewsRequest {
+    ReviewTarget target_filter = 1;
+    int32        page_size     = 2;
+    string       page_token    = 3;
+}
+
+message ListMyReviewsResponse {
+    repeated Review reviews         = 1;
+    string          next_page_token = 2;
+}
+
+message ReplyToReviewRequest {
+    string id    = 1;
+    string reply = 2;
+}
+
+message ReplyToReviewResponse {
+    Review review = 1;
+}
+
+message UpdateReviewRequest {
+    string id      = 1;
+    int32  rating  = 2;
+    string comment = 3;
+}
+
+message UpdateReviewResponse {
+    Review review = 1;
+}
+
+message DeleteReviewRequest {
+    string id = 1;
+}
+
+message DeleteReviewResponse {}
+
+message HideReviewRequest {
+    string id     = 1;
+    string reason = 2;
+}
+
+message HideReviewResponse {
+    Review review = 1;
+}
+
+message GetReviewSummaryRequest {
+    ReviewTarget target    = 1;
+    string       target_id = 2;
+}
+
+message GetReviewSummaryResponse {
+    ReviewSummary summary = 1;
+}
+
+// ============================================================
+// SERVICE
+// ============================================================
+
+service ReviewService {
+    // Private (CLIENT)
+    rpc CreateReview(CreateReviewRequest)       returns (CreateReviewResponse);
+    rpc UpdateReview(UpdateReviewRequest)       returns (UpdateReviewResponse);
+    rpc DeleteReview(DeleteReviewRequest)       returns (DeleteReviewResponse);
+    rpc ListMyReviews(ListMyReviewsRequest)     returns (ListMyReviewsResponse);
+
+    // Private (MASTER / автор курса)
+    rpc ReplyToReview(ReplyToReviewRequest)     returns (ReplyToReviewResponse);
+
+    // Private (OWNER / ADMIN)
+    rpc HideReview(HideReviewRequest)           returns (HideReviewResponse);
+
+    // Public
+    rpc GetReview(GetReviewRequest)             returns (GetReviewResponse);
+    rpc ListTargetReviews(ListTargetReviewsRequest) returns (ListTargetReviewsResponse);
+    rpc GetReviewSummary(GetReviewSummaryRequest)   returns (GetReviewSummaryResponse);
+}
+===== ./proto/schedule/v1/schedule.proto =====
+syntax = "proto3";
+
+package schedule.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/type/timeofday.proto";
+import "google/type/dayofweek.proto";
+import "google/type/date.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/schedule/v1;schedulev1";
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum ExceptionType {
+    EXCEPTION_TYPE_UNSPECIFIED  = 0;
+    EXCEPTION_TYPE_DAY_OFF      = 1;
+    EXCEPTION_TYPE_CUSTOM_HOURS = 2;
+    EXCEPTION_TYPE_VACATION     = 3;
+}
+
+// ============================================================
+// ENTITIES
+// ============================================================
+
+message ScheduleRule {
+    string                id             = 1;
+    string                location_id    = 2;
+    google.type.DayOfWeek day_of_week    = 3;
+    bool                  is_working_day = 4;
+
+    google.type.TimeOfDay work_start = 5;
+    google.type.TimeOfDay work_end   = 6;
+
+    google.type.TimeOfDay rest_start = 7;
+    google.type.TimeOfDay rest_end   = 8;
+
+    int32 buffer_between_slots_mins  = 9;
+    int32 slot_step_mins             = 10;
+
+    google.protobuf.Timestamp created_at  = 11;
+    google.protobuf.Timestamp updated_at  = 12;
+}
+
+message Exception {
+    string                id            = 1;
+    string                location_id   = 2;
+    google.type.Date      date          = 3;
+    bool                  is_full_day   = 4;
+    ExceptionType         type          = 5;
+
+    google.type.TimeOfDay custom_start  = 6;
+    google.type.TimeOfDay custom_end    = 7;
+    google.type.TimeOfDay rest_start    = 8;
+    google.type.TimeOfDay rest_end      = 9;
+
+    string reason                       = 10;
+    google.protobuf.Timestamp created_at = 11;
+    google.protobuf.Timestamp updated_at = 12;
+}
+
+message Day {
+    string date        = 1;
+    bool   has_slots   = 2;
+    int32  slots_count = 3;
+}
+
+message TimeSlot {
+    google.protobuf.Timestamp start = 1;
+    google.protobuf.Timestamp end   = 2;
+}
+
+// ============================================================
+// REQUESTS / RESPONSES
+// ============================================================
+
+message GetMonthScheduleRequest {
+    string master_id   = 1;
+    string service_id  = 2;
+    string location_id = 3;
+    int32  year        = 4;
+    int32  month       = 5;
+    string timezone    = 6;
+}
+
+message GetMonthScheduleResponse {
+    repeated Day days = 1;
+}
+
+message GetDayScheduleRequest {
+    string master_id   = 1;
+    string service_id  = 2;
+    string location_id = 3;
+    string date        = 4;
+    string timezone    = 5;
+}
+
+message GetDayScheduleResponse {
+    repeated TimeSlot slots = 1;
+}
+
+message GetNextAvailableSlotRequest {
+    string master_id   = 1;
+    string service_id  = 2;
+    string location_id = 3;
+    string timezone    = 4;
+}
+
+message GetNextAvailableSlotResponse {
+    repeated TimeSlot slots = 1;
+}
+
+message GetScheduleRulesRequest {
+    string location_id = 1;
+}
+
+message GetScheduleRulesResponse {
+    repeated ScheduleRule schedule_rules = 1;
+}
+
+message UpdateScheduleRulesRequest {
+    string          location_id = 1;
+    repeated ScheduleRule rules = 2;
+}
+
+message UpdateScheduleRulesResponse {
+    repeated ScheduleRule rules = 1;
+}
+
+message AddExceptionRequest {
+    string                location_id  = 1;
+    string                date         = 2;
+    ExceptionType         type         = 3;
+    bool                  is_full_day  = 4;
+    google.type.TimeOfDay custom_start = 5;
+    google.type.TimeOfDay custom_end   = 6;
+    google.type.TimeOfDay rest_start   = 7;
+    google.type.TimeOfDay rest_end     = 8;
+    string                reason       = 9;
+}
+
+message AddExceptionResponse {
+    Exception exception = 1;
+}
+
+message DeleteExceptionRequest {
+    string exception_id = 1;
+}
+
+message DeleteExceptionResponse {}
+
+message ListExceptionsRequest {
+    string location_id = 1;
+    string from_date = 2;  // "2025-10-01"
+    string to_date   = 3;  // "2025-10-31"
+}
+
+message ListExceptionsResponse {
+    repeated Exception exceptions = 1;
+}
+
+// ============================================================
+// SERVICE
+// ============================================================
+
+service ScheduleService {
+    // Public
+    rpc GetMonthSchedule(GetMonthScheduleRequest) returns (GetMonthScheduleResponse);
+    rpc GetDaySchedule(GetDayScheduleRequest)     returns (GetDayScheduleResponse);
+    rpc GetNextAvailableSlot(GetNextAvailableSlotRequest) returns (GetNextAvailableSlotResponse);
+
+    // Private
+    rpc GetScheduleRules(GetScheduleRulesRequest)       returns (GetScheduleRulesResponse);
+    rpc UpdateScheduleRules(UpdateScheduleRulesRequest) returns (UpdateScheduleRulesResponse);
+    rpc ListExceptions(ListExceptionsRequest)             returns (ListExceptionsResponse);
+    rpc AddException(AddExceptionRequest)               returns (AddExceptionResponse);
+    rpc DeleteException(DeleteExceptionRequest)         returns (DeleteExceptionResponse);
+}
+===== ./proto/service/v1/service.proto =====
+syntax = "proto3";
+
+package service.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/service/v1;servicev1";
+
+// ============================================================
+// ENTITIES
+// ============================================================
+
+message ServiceLocation {
+    string location_id   = 1;
+    int32  duration_mins = 2;
+    int32  price         = 3;
+    bool   is_active     = 4;
+}
+
+message Service {
+    string id            = 1;
+    string slug          = 2;
+    string name          = 3;
+    string description   = 4;
+
+    // base data
+    int32  duration_mins = 5;
+    int32  price         = 6;
+
+    repeated ServiceLocation locations = 7;
+
+    bool is_active = 8;
+
+    google.protobuf.Timestamp created_at = 9;
+    google.protobuf.Timestamp updated_at = 10;
+    string default_service_id = 11;
+    string currency           = 12;
+}
+
+// ============================================================
+// REQUESTS / RESPONSES
+// ============================================================
+
+message GetMyServicesRequest {}
+
+message GetMyServicesResponse {
+    repeated Service services = 1;
+}
+
+message AddServiceRequest {
+    string default_id      = 1;
+    string new_description = 2;  // "" = take from the temp
+    int32  duration_mins   = 3;
+    int32  price           = 4;
+    string curremcy        = 5;
+    repeated ServiceLocation locations = 6;
+}
+
+message AddServiceResponse {
+    Service service = 1;
+}
+
+message UpdateServiceRequest {
+    string id            = 1;
+    string description   = 2;
+    int32  duration_mins = 3;
+    int32  price         = 4;
+    repeated ServiceLocation locations = 5;
+}
+
+message UpdateServiceResponse {
+    Service service = 1;
+}
+
+message DeleteServiceRequest {
+    string id = 1;
+}
+
+message DeleteServiceResponse {}
+
+// ============================================================
+// SERVICES
+// ============================================================
+
+service ServiceService {
+    rpc GetMyServices(GetMyServicesRequest) returns (GetMyServicesResponse);
+    rpc AddService(AddServiceRequest)       returns (AddServiceResponse);
+    rpc UpdateService(UpdateServiceRequest) returns (UpdateServiceResponse);
+    rpc DeleteService(DeleteServiceRequest) returns (DeleteServiceResponse);
+}
+===== ./proto/user/v1/user.proto =====
+syntax = "proto3";
+
+package user.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/MuslimIT-dev/zaman/backend/gen/go/user/v1;userv1";
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_ADMIN       = 1;
+  ROLE_MASTER      = 2;
+  ROLE_CLIENT      = 3;
+}
+
+// ============================================================
+// ENTITIES
+// ============================================================
+
+message User {
+  string id         = 1;
+  string email      = 2;
+  string name       = 3;
+  string avatar_url = 4;
+  string timezone   = 5;
+  repeated Role roles = 6;
+  bool   email_verified = 7;
+
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+// ============================================================
+// REQUESTS / RESPONSES
+// ============================================================
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message GetUserResponse {
+  User user = 1;
+}
+
+message GetMeRequest {}
+
+message GetMeResponse {
+  User user = 1;
+}
+
+message UpdateUserRequest {
+  string name       = 1;
+  string avatar_url = 2;
+  string timezone   = 3;
+}
+
+message UpdateUserResponse {
+  User user = 1;
+}
+
+// ============================================================
+// SERVICE
+// ============================================================
+
+service UserService {
+  // Private
+  rpc GetUser(GetUserRequest)                   returns (GetUserResponse);
+  rpc GetMe(GetMeRequest)                       returns (GetMeResponse);
+  rpc UpdateUser(UpdateUserRequest)             returns (UpdateUserResponse);
+}

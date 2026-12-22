@@ -29,7 +29,7 @@ export default async function LocaleLayout({
   const user = await getCurrentUser();
 
   return (
-    <html lang={locale} className={inter.className}>
+    <html lang={locale} className={inter.className} suppressHydrationWarning>
       <body>
         <ThemeProvider>
           <NextIntlClientProvider messages={messages} locale={locale}>
