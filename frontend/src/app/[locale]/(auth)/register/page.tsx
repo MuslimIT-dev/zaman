@@ -12,7 +12,7 @@ export default async function RegisterPage({
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">{t('register')}</h1>
+      <h1 className="text-2xl font-bold">{t('registerTitle')}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t('registerSubtitle')}</p>
 
       <div className="mt-6">

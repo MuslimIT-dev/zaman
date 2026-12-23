@@ -300,6 +300,7 @@ func (x *Language) GetProficiency() ProficiencyType {
 
 type MasterProfile struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
+	Id                  string                 `protobuf:"bytes,14,opt,name=id,proto3" json:"id,omitempty"`
 	UserId              string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	Slug                string                 `protobuf:"bytes,2,opt,name=slug,proto3" json:"slug,omitempty"`
 	Bio                 string                 `protobuf:"bytes,3,opt,name=bio,proto3" json:"bio,omitempty"`
@@ -345,6 +346,13 @@ func (x *MasterProfile) ProtoReflect() protoreflect.Message {
 // Deprecated: Use MasterProfile.ProtoReflect.Descriptor instead.
 func (*MasterProfile) Descriptor() ([]byte, []int) {
 	return file_master_v1_master_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *MasterProfile) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
 }
 
 func (x *MasterProfile) GetUserId() string {
@@ -1102,8 +1110,9 @@ const file_master_v1_master_proto_rawDesc = "" +
 	"\bfile_url\x18\x04 \x01(\tR\afileUrl\"\\\n" +
 	"\bLanguage\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12<\n" +
-	"\vproficiency\x18\x02 \x01(\x0e2\x1a.master.v1.ProficiencyTypeR\vproficiency\"\xb3\x04\n" +
-	"\rMasterProfile\x12\x17\n" +
+	"\vproficiency\x18\x02 \x01(\x0e2\x1a.master.v1.ProficiencyTypeR\vproficiency\"\xc3\x04\n" +
+	"\rMasterProfile\x12\x0e\n" +
+	"\x02id\x18\x0e \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12\x10\n" +
 	"\x03bio\x18\x03 \x01(\tR\x03bio\x12&\n" +
@@ -1188,7 +1197,7 @@ const file_master_v1_master_proto_rawDesc = "" +
 	"\x12GetMyMasterProfile\x12$.master.v1.GetMyMasterProfileRequest\x1a\x1c.master.v1.GetMasterResponse\x12O\n" +
 	"\fUpdateMaster\x12\x1e.master.v1.UpdateMasterRequest\x1a\x1f.master.v1.UpdateMasterResponse\x12I\n" +
 	"\n" +
-	"UpdateSlug\x12\x1c.master.v1.UpdateSlugRequest\x1a\x1d.master.v1.UpdateSlugResponseBNZLgithub.com/MuslimIT-dev/Calendly_GetCourse/backend/gen/go/master/v1;masterv1b\x06proto3"
+	"UpdateSlug\x12\x1c.master.v1.UpdateSlugRequest\x1a\x1d.master.v1.UpdateSlugResponseBAZ?github.com/MuslimIT-dev/zaman/backend/gen/go/master/v1;masterv1b\x06proto3"
 
 var (
 	file_master_v1_master_proto_rawDescOnce sync.Once

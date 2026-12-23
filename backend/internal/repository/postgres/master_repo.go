@@ -45,7 +45,34 @@ func (r *MasterRepo) GetByUserID(ctx context.Context, userID int32) (*domain.Mas
 		}
 		return nil, err
 	}
-	return mapMasterFullByUserID(row), nil
+
+	profile := mapMasterFullByUserID(row)
+
+	langs, err := r.q.GetMasterLanguages(ctx, row.ID)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return nil, err
+	}
+	for _, l := range langs {
+		profile.Languages = append(profile.Languages, domain.Language{
+			Name:        l.Language,
+			Proficiency: proficiencyFromString(string(l.Proficiency)),
+		})
+	}
+
+	certs, err := r.q.GetMasterCertificates(ctx, row.ID)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return nil, err
+	}
+	for _, c := range certs {
+		profile.Certificates = append(profile.Certificates, domain.Certificate{
+			Name:         c.Name,
+			Organization: c.Organization,
+			Year:         c.Year,
+			FileURL:      c.FileUrl,
+		})
+	}
+
+	return profile, nil
 }
 
 func (r *MasterRepo) GetUserIDByMasterID(ctx context.Context, masterID int32) (int32, error) {

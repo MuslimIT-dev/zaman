@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition, useState } from 'react';
+import { useTransition, useState, useEffect } from 'react';
 import { Link } from '@/i18n/navigation';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -67,11 +67,14 @@ export function SettingsView({
     defaultTimezone: string;
 }) {
     const t = useTranslations('masterSettings');
+    const router = useRouter();
+
     const proficiencyOptions = [
         { value: 1, label: t('proficiency_beginner') },
         { value: 2, label: t('proficiency_intermediate') },
         { value: 3, label: t('proficiency_advanced') },
     ];
+
     const [languages, setLanguages] = useState<MasterLanguage[]>(
         profile.languages.length > 0
             ? profile.languages
@@ -82,15 +85,34 @@ export function SettingsView({
             ? profile.certificates
             : [{ name: '', organization: '', year: new Date().getFullYear(), fileUrl: '' }],
     );
+
     const [pending, startTransition] = useTransition();
     const [profileSaved, setProfileSaved] = useState(false);
     const [slugSaved, setSlugSaved] = useState(false);
     const [profileError, setProfileError] = useState<string | null>(null);
     const [slugError, setSlugError] = useState<string | null>(null);
     const [showNewLocation, setShowNewLocation] = useState(false);
-    const [locationError, setLocationError] = useState<string | null>(null);
+    const [createLocationError, setCreateLocationError] = useState<string | null>(null);
+    const [updateLocationError, setUpdateLocationError] = useState<{
+        id: string;
+        error: string;
+    } | null>(null);
 
-    const router = useRouter();
+    useEffect(() => {
+        setLanguages(
+            profile.languages.length > 0
+                ? profile.languages
+                : [{ name: '', proficiency: 2 }],
+        );
+    }, [profile.languages]);
+
+    useEffect(() => {
+        setCertificates(
+            profile.certificates.length > 0
+                ? profile.certificates
+                : [{ name: '', organization: '', year: new Date().getFullYear(), fileUrl: '' }],
+        );
+    }, [profile.certificates]);
 
     const currentTz = defaultTimezone || 'UTC';
     const tzOptions = timezones.includes(currentTz)
@@ -105,7 +127,9 @@ export function SettingsView({
             if (res.ok) {
                 setProfileSaved(true);
                 router.refresh();
-            } else setProfileError(res.error);
+            } else {
+                setProfileError(res.error);
+            }
         });
     };
 
@@ -117,45 +141,55 @@ export function SettingsView({
             if (res.ok) {
                 setSlugSaved(true);
                 router.refresh();
-            } else setSlugError(res.error);
+            } else {
+                setSlugError(res.error);
+            }
         });
     };
 
     const handleCreateLocation = (formData: FormData) => {
-        setLocationError(null);
+        setCreateLocationError(null);
         startTransition(async () => {
             const res = await createLocationAction(formData);
             if (res.ok) {
                 setShowNewLocation(false);
+                setCreateLocationError(null);
                 router.refresh();
-            } else setLocationError(res.error);
+            } else {
+                setCreateLocationError(res.error);
+            }
         });
     };
 
     const handleUpdateLocation = (formData: FormData) => {
-        setLocationError(null);
+        const id = String(formData.get('id') ?? '');
+        setUpdateLocationError(null);
         startTransition(async () => {
             const res = await updateLocationAction(formData);
-            if (!res.ok) {
-                setLocationError(res.error);
+            if (res.ok) {
+                setUpdateLocationError(null);
                 router.refresh();
-            } else setLocationError(res.error);
+            } else {
+                setUpdateLocationError({ id, error: res.error });
+            }
         });
     };
 
     const handleDeleteLocation = (id: string) => {
-        setLocationError(null);
+        setUpdateLocationError(null);
         startTransition(async () => {
             const res = await deleteLocationAction(id);
             if (!res.ok) {
-                setLocationError(res.error);
+                setUpdateLocationError({ id, error: res.error });
+            } else {
                 router.refresh();
-            } else setLocationError(res.error);
+            }
         });
     };
 
     const profileErrorText = (code: string) => {
         if (code === 'unauthorized') return t('errors.unauthorized');
+        if (code === 'invalid_cert_url') return t('errors.invalidCertUrl');
         return t('errors.unknown');
     };
 
@@ -163,6 +197,13 @@ export function SettingsView({
         if (code === 'unauthorized') return t('errors.unauthorized');
         if (code === 'slug_required') return t('errors.slugRequired');
         if (code === 'slug_taken') return t('errors.slugTaken');
+        return t('errors.unknown');
+    };
+
+    const locationErrorText = (code: string) => {
+        if (code === 'unauthorized') return t('errors.unauthorized');
+        if (code === 'name_required') return t('errors.nameRequired');
+        if (code === 'meeting_url_required') return t('errors.meetingUrlRequired');
         return t('errors.unknown');
     };
 
@@ -245,7 +286,9 @@ export function SettingsView({
                                 <label className="block text-sm font-medium">{t('languages')}</label>
                                 <button
                                     type="button"
-                                    onClick={() => setLanguages((prev) => [...prev, { name: '', proficiency: 2 }])}
+                                    onClick={() =>
+                                        setLanguages((prev) => [...prev, { name: '', proficiency: 2 }])
+                                    }
                                     className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition hover:bg-muted"
                                 >
                                     <PlusIcon className="h-3.5 w-3.5" />
@@ -262,7 +305,9 @@ export function SettingsView({
                                             onChange={(e) => {
                                                 const v = e.target.value;
                                                 setLanguages((prev) =>
-                                                    prev.map((l, i) => (i === idx ? { ...l, name: v } : l)),
+                                                    prev.map((l, i) =>
+                                                        i === idx ? { ...l, name: v } : l,
+                                                    ),
                                                 );
                                             }}
                                             placeholder={t('languagePlaceholder')}
@@ -274,7 +319,9 @@ export function SettingsView({
                                             onChange={(e) => {
                                                 const v = Number(e.target.value);
                                                 setLanguages((prev) =>
-                                                    prev.map((l, i) => (i === idx ? { ...l, proficiency: v } : l)),
+                                                    prev.map((l, i) =>
+                                                        i === idx ? { ...l, proficiency: v } : l,
+                                                    ),
                                                 );
                                             }}
                                             className="w-40 rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -311,7 +358,12 @@ export function SettingsView({
                                     onClick={() =>
                                         setCertificates((prev) => [
                                             ...prev,
-                                            { name: '', organization: '', year: new Date().getFullYear(), fileUrl: '' },
+                                            {
+                                                name: '',
+                                                organization: '',
+                                                year: new Date().getFullYear(),
+                                                fileUrl: '',
+                                            },
                                         ])
                                     }
                                     className="inline-flex items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition hover:bg-muted"
@@ -330,7 +382,9 @@ export function SettingsView({
                                                 value={c.name}
                                                 onChange={(e) =>
                                                     setCertificates((prev) =>
-                                                        prev.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)),
+                                                        prev.map((x, i) =>
+                                                            i === idx ? { ...x, name: e.target.value } : x,
+                                                        ),
                                                     )
                                                 }
                                                 placeholder={t('certName')}
@@ -341,7 +395,9 @@ export function SettingsView({
                                                 value={c.organization}
                                                 onChange={(e) =>
                                                     setCertificates((prev) =>
-                                                        prev.map((x, i) => (i === idx ? { ...x, organization: e.target.value } : x)),
+                                                        prev.map((x, i) =>
+                                                            i === idx ? { ...x, organization: e.target.value } : x,
+                                                        ),
                                                     )
                                                 }
                                                 placeholder={t('certOrganization')}
@@ -353,7 +409,9 @@ export function SettingsView({
                                                 value={c.year}
                                                 onChange={(e) =>
                                                     setCertificates((prev) =>
-                                                        prev.map((x, i) => (i === idx ? { ...x, year: Number(e.target.value) } : x)),
+                                                        prev.map((x, i) =>
+                                                            i === idx ? { ...x, year: Number(e.target.value) } : x,
+                                                        ),
                                                     )
                                                 }
                                                 placeholder={t('certYear')}
@@ -361,13 +419,18 @@ export function SettingsView({
                                             />
                                             <input
                                                 name="certUrl"
+                                                type="url"
                                                 value={c.fileUrl}
                                                 onChange={(e) =>
                                                     setCertificates((prev) =>
-                                                        prev.map((x, i) => (i === idx ? { ...x, fileUrl: e.target.value } : x)),
+                                                        prev.map((x, i) =>
+                                                            i === idx ? { ...x, fileUrl: e.target.value } : x,
+                                                        ),
                                                     )
                                                 }
-                                                placeholder={t('certUrl')}
+                                                placeholder="https://..."
+                                                pattern="https?://.+"
+                                                title={t('certUrlHint')}
                                                 className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                                             />
                                         </div>
@@ -466,7 +529,10 @@ export function SettingsView({
                     <h2 className="text-base font-semibold">{t('locationsSection')}</h2>
                     <button
                         type="button"
-                        onClick={() => setShowNewLocation((v) => !v)}
+                        onClick={() => {
+                            setShowNewLocation((v) => !v);
+                            setCreateLocationError(null);
+                        }}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted"
                     >
                         <PlusIcon className="h-4 w-4" />
@@ -503,7 +569,9 @@ export function SettingsView({
                                     className="mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                                 >
                                     {tzOptions.map((tz) => (
-                                        <option key={tz} value={tz}>{tz}</option>
+                                        <option key={tz} value={tz}>
+                                            {tz}
+                                        </option>
                                     ))}
                                 </select>
                             </div>
@@ -524,16 +592,19 @@ export function SettingsView({
                             </div>
                         </div>
 
-                        {locationError && (
+                        {createLocationError && (
                             <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
-                                {t('errors.unknown')}
+                                {locationErrorText(createLocationError)}
                             </p>
                         )}
 
                         <div className="mt-3 flex justify-end gap-2">
                             <button
                                 type="button"
-                                onClick={() => setShowNewLocation(false)}
+                                onClick={() => {
+                                    setShowNewLocation(false);
+                                    setCreateLocationError(null);
+                                }}
                                 className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                             >
                                 {t('cancel')}
@@ -556,10 +627,7 @@ export function SettingsView({
                 ) : (
                     <ul className="space-y-3">
                         {locations.map((loc) => (
-                            <li
-                                key={loc.id}
-                                className="rounded-xl border border-border bg-background p-4"
-                            >
+                            <li key={loc.id} className="rounded-xl border border-border bg-background p-4">
                                 <form action={handleUpdateLocation} className="space-y-3">
                                     <input type="hidden" name="id" value={loc.id} />
 
@@ -567,7 +635,9 @@ export function SettingsView({
                                         <div className="flex-1">
                                             <div className="grid gap-3 sm:grid-cols-2">
                                                 <div>
-                                                    <label className="block text-xs font-medium">{t('locationName')}</label>
+                                                    <label className="block text-xs font-medium">
+                                                        {t('locationName')}
+                                                    </label>
                                                     <input
                                                         name="name"
                                                         defaultValue={loc.name}
@@ -576,7 +646,9 @@ export function SettingsView({
                                                     />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium">{t('address')}</label>
+                                                    <label className="block text-xs font-medium">
+                                                        {t('address')}
+                                                    </label>
                                                     <input
                                                         name="address"
                                                         defaultValue={loc.address}
@@ -584,29 +656,49 @@ export function SettingsView({
                                                     />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-xs font-medium">{t('timezone')}</label>
+                                                    <label className="block text-xs font-medium">
+                                                        {t('timezone')}
+                                                    </label>
                                                     <select
                                                         name="timezone"
-                                                        defaultValue={tzOptions.includes(loc.timezone) ? loc.timezone : currentTz}
+                                                        defaultValue={
+                                                            tzOptions.includes(loc.timezone)
+                                                                ? loc.timezone
+                                                                : currentTz
+                                                        }
                                                         className="mt-1 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                                                     >
                                                         {tzOptions.map((tz) => (
-                                                            <option key={tz} value={tz}>{tz}</option>
+                                                            <option key={tz} value={tz}>
+                                                                {tz}
+                                                            </option>
                                                         ))}
                                                     </select>
                                                 </div>
                                                 <div className="flex items-center gap-4 pt-5">
                                                     <label className="inline-flex items-center gap-2 text-xs font-medium">
-                                                        <input type="checkbox" name="isOnline" defaultChecked={loc.isOnline} className="accent-primary" />
+                                                        <input
+                                                            type="checkbox"
+                                                            name="isOnline"
+                                                            defaultChecked={loc.isOnline}
+                                                            className="accent-primary"
+                                                        />
                                                         {t('online')}
                                                     </label>
                                                     <label className="inline-flex items-center gap-2 text-xs font-medium">
-                                                        <input type="checkbox" name="isActive" defaultChecked={loc.isActive} className="accent-primary" />
+                                                        <input
+                                                            type="checkbox"
+                                                            name="isActive"
+                                                            defaultChecked={loc.isActive}
+                                                            className="accent-primary"
+                                                        />
                                                         {t('active')}
                                                     </label>
                                                 </div>
                                                 <div className="sm:col-span-2">
-                                                    <label className="block text-xs font-medium">{t('meetingUrl')}</label>
+                                                    <label className="block text-xs font-medium">
+                                                        {t('meetingUrl')}
+                                                    </label>
                                                     <input
                                                         name="meetingUrl"
                                                         type="url"
@@ -618,6 +710,12 @@ export function SettingsView({
                                             </div>
                                         </div>
                                     </div>
+
+                                    {updateLocationError && updateLocationError.id === loc.id && (
+                                        <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+                                            {locationErrorText(updateLocationError.error)}
+                                        </p>
+                                    )}
 
                                     <div className="flex justify-end gap-2">
                                         <button

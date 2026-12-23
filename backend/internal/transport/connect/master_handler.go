@@ -166,6 +166,7 @@ func toProtoProfile(p *domain.MasterProfile) *masterv1.MasterProfile {
 	}
 
 	return &masterv1.MasterProfile{
+		Id:                  strconv.Itoa(int(p.ID)),
 		UserId:              strconv.Itoa(int(p.UserID)),
 		Slug:                p.Slug,
 		Bio:                 p.Bio,

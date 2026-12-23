@@ -302,7 +302,10 @@
       "unauthorized": "Please sign in again",
       "unknown": "Something went wrong. Please try again",
       "slugRequired": "Slug is required",
-      "slugTaken": "This link is already taken"
+      "slugTaken": "This link is already taken",
+      "meetingUrlRequired": "Meeting URL is required for online locations",
+      "nameRequired": "Name is required",
+      "invalidCertUrl": "Certificate URL must be a valid http(s) link"
     }
   }
 }

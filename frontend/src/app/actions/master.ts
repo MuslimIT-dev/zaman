@@ -14,6 +14,16 @@ function revalidateStudio() {
   } catch { }
 }
 
+function isValidHttpUrl(value: string): boolean {
+  if (!value) return true;
+  try {
+    const u = new URL(value);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 export async function updateMasterProfileAction(
   formData: FormData,
 ): Promise<MasterActionResult> {
@@ -51,6 +61,12 @@ export async function updateMasterProfileAction(
       fileUrl: certUrls[i] ?? '',
     }))
     .filter((c) => c.name.length > 0);
+
+  for (const c of certificates) {
+    if (c.fileUrl && !isValidHttpUrl(c.fileUrl)) {
+      return { ok: false, error: 'invalid_cert_url' };
+    }
+  }
 
   try {
     console.log('SENDING UPDATE MASTER:', {
@@ -119,6 +135,9 @@ export async function createLocationAction(
   const meetingUrl = String(formData.get('meetingUrl') ?? '').trim();
 
   if (!name) return { ok: false, error: 'name_required' };
+  if (isOnline && !meetingUrl) {
+    return { ok: false, error: 'meeting_url_required' };
+  }
 
   try {
     await locationClient.createLocation(
@@ -149,6 +168,9 @@ export async function updateLocationAction(
   const isActive = formData.get('isActive') === 'on';
 
   if (!id || !name) return { ok: false, error: 'name_required' };
+  if (isOnline && !meetingUrl) {
+    return { ok: false, error: 'meeting_url_required' };
+  }
 
   try {
     await locationClient.updateLocation(

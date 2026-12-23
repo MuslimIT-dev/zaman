@@ -16,17 +16,18 @@ export default async function StudioSettingsPage() {
 
     const headers = { Authorization: `Bearer ${token}` };
 
-    const [profileRes, locationsRes] = await Promise.all([
-        masterClient.getMyMasterProfile({}, { headers }).catch(() => null),
-        locationClient
-            .listLocations({ masterId: user.id, onlyActive: false }, { headers })
-            .catch(() => null),
-    ]);
-
-    console.log('MASTER PROFILE RAW:', JSON.stringify(profileRes?.master, null, 2));
-    console.log('LOCATIONS RAW:', JSON.stringify(locationsRes?.locations, null, 2));
+    const profileRes = await masterClient
+        .getMyMasterProfile({}, { headers })
+        .catch(() => null);
 
     const m = profileRes?.master;
+    const masterId = m?.id ?? '';
+
+    const locationsRes = masterId
+        ? await locationClient
+              .listLocations({ masterId, onlyActive: false }, { headers })
+              .catch(() => null)
+        : null;
 
     const profile: MasterSettingsProfile = {
         slug: m?.slug ?? '',
