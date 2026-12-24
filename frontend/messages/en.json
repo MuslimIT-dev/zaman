@@ -297,6 +297,7 @@
     "certOrganization": "Organization",
     "certYear": "Year",
     "certUrl": "File URL",
+    "certUrlHint": "Link must start with http:// or https://",
     "removeCertificate": "Remove",
     "errors": {
       "unauthorized": "Please sign in again",
@@ -306,6 +307,50 @@
       "meetingUrlRequired": "Meeting URL is required for online locations",
       "nameRequired": "Name is required",
       "invalidCertUrl": "Certificate URL must be a valid http(s) link"
+    }
+  },
+  "schedule": {
+    "title": "My Schedule",
+    "subtitle": "Manage weekly working hours and exceptions",
+    "saveRules": "Save rules",
+    "saving": "Saving...",
+    "saved": "Schedule saved",
+    "weeklyRules": "Weekly rules",
+    "workStart": "Work start",
+    "workEnd": "Work end",
+    "restStart": "Rest start",
+    "restEnd": "Rest end",
+    "slotStep": "Slot step",
+    "buffer": "Buffer",
+    "minutes": "min",
+    "noLocations": "Create a location first to set up schedule",
+    "exceptionsTitle": "Exceptions",
+    "noExceptions": "No exceptions yet",
+    "delete": "Delete",
+    "days": {
+      "sun": "Sunday",
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday"
+    },
+    "exceptions": {
+      "date": "Date",
+      "type": "Type",
+      "reason": "Reason",
+      "fullDay": "Full day",
+      "add": "Add exception",
+      "typeDayOff": "Day off",
+      "typeCustomHours": "Custom hours",
+      "typeVacation": "Vacation"
+    },
+    "errors": {
+      "unauthorized": "Please sign in again",
+      "locationRequired": "Select a location",
+      "dateRequired": "Pick a date",
+      "unknown": "Something went wrong. Please try again"
     }
   }
 }
